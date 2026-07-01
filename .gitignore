@@ -1,0 +1,33 @@
+node_modules/
+dist/
+*.db
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+*.egg
+.venv/
+venv/
+env/
+.mypy_cache/
+.pytest_cache/

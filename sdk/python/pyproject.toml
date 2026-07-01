@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mackin"
+version = "0.1.0"
+description = "Shared reasoning memory for parallel multi-agent systems"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "Mackin Contributors" }
+]
+keywords = ["ai", "agents", "multi-agent", "memory", "reasoning", "llm", "embeddings"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "aiosqlite>=0.20.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.39.0"]
+dev = [
+    "anthropic>=0.39.0",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[project.urls]
+Homepage = "https://github.com/HarrisSagiris/mackin"
+Repository = "https://github.com/HarrisSagiris/mackin"
+Issues = "https://github.com/HarrisSagiris/mackin/issues"

@@ -1,0 +1,22 @@
+{
+  "name": "mackin-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Shared reasoning memory for parallel multi-agent systems",
+  "workspaces": [
+    "sdk/typescript",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=sdk/typescript",
+    "start": "npm run dev --workspace=server",
+    "test": "npm run test --workspace=sdk/typescript",
+    "clean": "rimraf sdk/typescript/dist server/dist"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "rimraf": "^6.0.0"
+  }
+}
