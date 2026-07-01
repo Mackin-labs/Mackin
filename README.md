@@ -1,5 +1,9 @@
 # Mackin
 
+[![npm](https://img.shields.io/npm/v/mackin)](https://www.npmjs.com/package/mackin)
+[![PyPI](https://img.shields.io/pypi/v/mackin)](https://pypi.org/project/mackin/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Shared reasoning memory for parallel multi-agent systems.
 
 ## What this solves
