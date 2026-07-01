@@ -49,4 +49,4 @@ Mackin works out of the box with local hash-based embeddings. Set `ANTHROPIC_API
 
 ## Full documentation
 
-See the [main repository README](https://github.com/HarrisSagiris/mackin).
+See the [main repository README](https://github.com/Mackin-labs/Mackin).

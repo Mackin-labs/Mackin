@@ -94,7 +94,7 @@ export class Retrieval {
     return merged.slice(0, limit);
   }
 
-  async conflicts(sessionId: string, topic?: string): Promise<ConflictPair[]> {
+  async conflicts(sessionId: string, topic?: string, maxResults: number = 50): Promise<ConflictPair[]> {
     let entries = this.storage.getEntriesBySession(sessionId);
 
     if (topic) {
@@ -107,7 +107,6 @@ export class Retrieval {
         }))
         .sort((a, b) => b.score - a.score);
 
-      // Keep top entries that are above a relative threshold (top 50% of scores)
       if (scored.length > 0) {
         const maxScore = scored[0].score;
         const threshold = maxScore * 0.6;
@@ -117,16 +116,53 @@ export class Retrieval {
       }
     }
 
+    // Build tag index to avoid full O(n^2) when possible
+    const tagIndex = new Map<string, ReasoningEntry[]>();
+    for (const entry of entries) {
+      if (entry.tags) {
+        for (const tag of entry.tags) {
+          let group = tagIndex.get(tag);
+          if (!group) {
+            group = [];
+            tagIndex.set(tag, group);
+          }
+          group.push(entry);
+        }
+      }
+    }
+
     const conflicts: ConflictPair[] = [];
+    const seen = new Set<string>();
 
-    for (let i = 0; i < entries.length; i++) {
-      for (let j = i + 1; j < entries.length; j++) {
-        const a = entries[i];
-        const b = entries[j];
+    // Check tag-grouped pairs first (covers path 1 and path 3)
+    for (const group of tagIndex.values()) {
+      for (let i = 0; i < group.length && conflicts.length < maxResults; i++) {
+        for (let j = i + 1; j < group.length && conflicts.length < maxResults; j++) {
+          const pairKey = group[i].id < group[j].id
+            ? `${group[i].id}:${group[j].id}`
+            : `${group[j].id}:${group[i].id}`;
+          if (seen.has(pairKey)) continue;
+          seen.add(pairKey);
 
-        const conflict = this.detectConflict(a, b);
-        if (conflict) {
-          conflicts.push(conflict);
+          const conflict = this.detectConflict(group[i], group[j]);
+          if (conflict) conflicts.push(conflict);
+        }
+      }
+    }
+
+    // Check embedding-based conflicts (path 2) for entries with embeddings
+    if (conflicts.length < maxResults) {
+      const withEmbeddings = entries.filter((e) => e.embedding && e.embedding.length > 0);
+      for (let i = 0; i < withEmbeddings.length && conflicts.length < maxResults; i++) {
+        for (let j = i + 1; j < withEmbeddings.length && conflicts.length < maxResults; j++) {
+          const pairKey = withEmbeddings[i].id < withEmbeddings[j].id
+            ? `${withEmbeddings[i].id}:${withEmbeddings[j].id}`
+            : `${withEmbeddings[j].id}:${withEmbeddings[i].id}`;
+          if (seen.has(pairKey)) continue;
+          seen.add(pairKey);
+
+          const conflict = this.detectConflict(withEmbeddings[i], withEmbeddings[j]);
+          if (conflict) conflicts.push(conflict);
         }
       }
     }

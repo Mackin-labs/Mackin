@@ -1,6 +1,17 @@
 import { Router } from "express";
 import { Storage, Retrieval, embed } from "mackin";
 
+function isStringArray(val: unknown): val is string[] {
+  return Array.isArray(val) && val.every((v) => typeof v === "string");
+}
+
+function validateConfidence(val: unknown): number | null {
+  if (val === undefined || val === null) return 0.5;
+  const num = Number(val);
+  if (!isFinite(num) || num < 0 || num > 1) return null;
+  return num;
+}
+
 export function memoryRouter(storage: Storage, retrieval: Retrieval): Router {
   const router = Router();
 
@@ -16,8 +27,35 @@ export function memoryRouter(storage: Storage, retrieval: Retrieval): Router {
       const { agent, decision, reasoning, alternatives_considered, confidence, flags, tags } =
         req.body;
 
-      if (!agent || !decision || !reasoning) {
-        res.status(400).json({ error: "agent, decision, and reasoning are required" });
+      if (!agent || typeof agent !== "string") {
+        res.status(400).json({ error: "agent must be a non-empty string" });
+        return;
+      }
+      if (!decision || typeof decision !== "string") {
+        res.status(400).json({ error: "decision must be a non-empty string" });
+        return;
+      }
+      if (!reasoning || typeof reasoning !== "string") {
+        res.status(400).json({ error: "reasoning must be a non-empty string" });
+        return;
+      }
+
+      const parsedConfidence = validateConfidence(confidence);
+      if (parsedConfidence === null) {
+        res.status(400).json({ error: "confidence must be a number between 0 and 1" });
+        return;
+      }
+
+      if (alternatives_considered !== undefined && !isStringArray(alternatives_considered)) {
+        res.status(400).json({ error: "alternatives_considered must be an array of strings" });
+        return;
+      }
+      if (flags !== undefined && !isStringArray(flags)) {
+        res.status(400).json({ error: "flags must be an array of strings" });
+        return;
+      }
+      if (tags !== undefined && !isStringArray(tags)) {
+        res.status(400).json({ error: "tags must be an array of strings" });
         return;
       }
 
@@ -30,7 +68,7 @@ export function memoryRouter(storage: Storage, retrieval: Retrieval): Router {
         decision,
         reasoning,
         alternatives_considered,
-        confidence ?? 0.5,
+        parsedConfidence,
         flags,
         tags,
         embedding
@@ -52,6 +90,30 @@ export function memoryRouter(storage: Storage, retrieval: Retrieval): Router {
       }
 
       const { agent, filter, semantic_query, limit } = req.body;
+
+      if (limit !== undefined && (typeof limit !== "number" || limit < 1 || limit > 1000)) {
+        res.status(400).json({ error: "limit must be a number between 1 and 1000" });
+        return;
+      }
+
+      if (filter) {
+        if (filter.tags !== undefined && !isStringArray(filter.tags)) {
+          res.status(400).json({ error: "filter.tags must be an array of strings" });
+          return;
+        }
+        if (filter.confidence_min !== undefined) {
+          const min = Number(filter.confidence_min);
+          if (!isFinite(min) || min < 0 || min > 1) {
+            res.status(400).json({ error: "filter.confidence_min must be between 0 and 1" });
+            return;
+          }
+        }
+      }
+
+      if (semantic_query !== undefined && typeof semantic_query !== "string") {
+        res.status(400).json({ error: "semantic_query must be a string" });
+        return;
+      }
 
       const results = await retrieval.read(sessionId, {
         agent: agent || "anonymous",

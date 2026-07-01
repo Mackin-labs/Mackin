@@ -37,6 +37,6 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/HarrisSagiris/mackin"
-Repository = "https://github.com/HarrisSagiris/mackin"
-Issues = "https://github.com/HarrisSagiris/mackin/issues"
+Homepage = "https://github.com/Mackin-labs/Mackin"
+Repository = "https://github.com/Mackin-labs/Mackin"
+Issues = "https://github.com/Mackin-labs/Mackin/issues"

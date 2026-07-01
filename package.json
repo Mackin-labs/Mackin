@@ -18,5 +18,8 @@
   },
   "devDependencies": {
     "rimraf": "^6.0.0"
+  },
+  "dependencies": {
+    "mackin": "^0.1.0"
   }
 }

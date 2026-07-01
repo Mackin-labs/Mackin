@@ -36,7 +36,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/HarrisSagiris/mackin.git",
+    "url": "https://github.com/Mackin-labs/Mackin.git",
     "directory": "sdk/typescript"
   },
   "dependencies": {

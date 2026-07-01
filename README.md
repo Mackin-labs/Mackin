@@ -292,7 +292,7 @@ mackin/
 ## Development
 
 ```bash
-git clone https://github.com/HarrisSagiris/mackin.git
+git clone https://github.com/Mackin-labs/Mackin.git
 cd mackin
 npm install
 npm run build

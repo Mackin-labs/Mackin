@@ -1,16 +1,20 @@
 import Anthropic from "@anthropic-ai/sdk";
 
-let client: Anthropic | null = null;
+const clients = new Map<string, Anthropic>();
 
 function getClient(apiKey?: string): Anthropic | null {
-  if (!apiKey && !process.env.ANTHROPIC_API_KEY) {
-    return null;
-  }
+  const key = apiKey || process.env.ANTHROPIC_API_KEY;
+  if (!key) return null;
+
+  let client = clients.get(key);
   if (!client) {
-    client = new Anthropic({ apiKey: apiKey || process.env.ANTHROPIC_API_KEY });
+    client = new Anthropic({ apiKey: key });
+    clients.set(key, client);
   }
   return client;
 }
+
+const EMBED_DIMS = 64;
 
 export async function embed(text: string, apiKey?: string): Promise<number[]> {
   const anthropic = getClient(apiKey);
@@ -19,24 +23,28 @@ export async function embed(text: string, apiKey?: string): Promise<number[]> {
     try {
       const response = await anthropic.messages.create({
         model: "claude-haiku-4-5-20251001",
-        max_tokens: 256,
+        max_tokens: 512,
         messages: [
           {
             role: "user",
-            content: `Generate a semantic embedding representation for this text. Respond with only a JSON array of 64 floating point numbers between -1 and 1 that represent the semantic meaning: "${text}"`,
+            content: `Generate a semantic embedding for the following text. Respond with ONLY a valid JSON array of exactly ${EMBED_DIMS} floating point numbers between -1 and 1. No explanation, no markdown, just the array.\n\nText: "${text.slice(0, 1000)}"`,
           },
         ],
       });
 
       const content = response.content[0];
       if (content.type === "text") {
-        const parsed = JSON.parse(content.text);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map(Number);
+        const cleaned = content.text.trim().replace(/^```json?\s*/, "").replace(/\s*```$/, "");
+        const parsed = JSON.parse(cleaned);
+        if (Array.isArray(parsed) && parsed.length === EMBED_DIMS && parsed.every((v: unknown) => typeof v === "number" && isFinite(v))) {
+          const magnitude = Math.sqrt(parsed.reduce((sum: number, v: number) => sum + v * v, 0));
+          if (magnitude > 0) {
+            return parsed.map((v: number) => v / magnitude);
+          }
         }
       }
     } catch {
-      // API unavailable — fall back to hash-based embedding
+      // API unavailable or malformed response — fall back to hash-based embedding
     }
   }
 
